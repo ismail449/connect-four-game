@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 
 import HitSound from "~/assets/audio/hit sound.mp3";
-import { columns, holeRadius, padding, rows } from "~/constants/game-board";
+import { holeRadius, padding, rows } from "~/constants/game-board";
 import { useTurnContext } from "~/context/turn";
 import { calculateDistance } from "~/utils/calculateGridHolePosition";
+import { getMouseCX } from "~/utils/getMouseCX";
+import { playSound } from "~/utils/playSound";
 
 import styles from "./game-board-coins.module.css";
 
@@ -18,12 +20,6 @@ type Props = {
   boardContainerRef: React.RefObject<HTMLElement | null>;
 };
 
-function playHit(volume: number) {
-  const hitSound = new Audio(HitSound);
-  hitSound.volume = volume;
-  hitSound.play();
-}
-
 export const GameBoarCoins = ({ boardContainerRef }: Props) => {
   const [coins, setCoins] = useState<Coin[]>([]);
   const { getCurrentPlayer, switchTurn } = useTurnContext();
@@ -33,20 +29,9 @@ export const GameBoarCoins = ({ boardContainerRef }: Props) => {
     if (!boardContainerRef.current) return;
     const boardContainer = boardContainerRef.current;
 
-    const board = boardContainer.getBoundingClientRect();
-    const boardWidth = board.right - board.left;
-    const columnWidth = boardWidth / columns;
-
     const handelAddCoin = (e: MouseEvent) => {
-      const exactXPosition = e.clientX - board.left;
-
-      let columnIndex = Math.floor(exactXPosition / columnWidth);
-
-      if (columnIndex < 0) columnIndex = 0;
-      if (columnIndex >= columns) columnIndex = columns - 1;
-
-      const cx = calculateDistance(columnIndex, holeRadius, padding);
-      if (exactXPosition > cx + holeRadius || exactXPosition < cx - holeRadius) return;
+      const cx = getMouseCX(e, boardContainer);
+      if (!cx) return;
       const columnCoins = coins.filter(({ cx: coinCx }) => coinCx === cx);
       if (columnCoins.length >= rows) return;
       const rowIndex = rows - 1 - columnCoins.length;
@@ -73,7 +58,7 @@ export const GameBoarCoins = ({ boardContainerRef }: Props) => {
       { duration, volume: volume / 2 },
     ];
     for (const prop of soundPlayProperties) {
-      setTimeout(() => playHit(prop.volume), prop.duration);
+      setTimeout(() => playSound(HitSound, prop.volume), prop.duration);
     }
   };
 

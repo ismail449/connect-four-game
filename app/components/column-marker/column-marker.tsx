@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 import TickSound from "~/assets/audio/tick sound.mp3";
 import Marker from "~/assets/images/column-marker.svg?react";
-import { columns, holeRadius, padding } from "~/constants/game-board";
-import { calculateGridHolePosition } from "~/utils/calculateGridHolePosition";
+import { getMouseCX } from "~/utils/getMouseCX";
+import { playSound } from "~/utils/playSound";
 
 import styles from "./column-marker.module.css";
 
@@ -25,33 +25,15 @@ export const ColumnMarker = ({
   const [markerPosition, setMarkerPosition] = useState(markerInitialPosition);
   useEffect(() => {
     if (!boardContainerRef.current) return;
-    const tickSound = new Audio(TickSound);
-
     const boardContainer = boardContainerRef.current;
 
     const trackMouseMovement = (e: MouseEvent) => {
-      const board = boardContainer.getBoundingClientRect();
-      const boardWidth = board.right - board.left;
-      const sectionWidth = boardWidth / columns;
-      const exactXPosition = e.clientX - board.left;
-
-      let columnIndex = Math.floor(exactXPosition / sectionWidth);
-
-      if (columnIndex < 0) columnIndex = 0;
-      if (columnIndex >= columns) columnIndex = columns - 1;
-
-      const [, cx] = calculateGridHolePosition(
-        0,
-        columnIndex,
-        holeRadius,
-        padding
-      );
-      if (exactXPosition > cx + holeRadius || exactXPosition < cx - holeRadius)
-        return;
+      const cx = getMouseCX(e, boardContainer);
+      if (!cx) return;
       const nextMarkerPosition = cx + additionalPadding - markerWidth / 2;
       if (nextMarkerPosition === markerPosition) return;
       setMarkerPosition(nextMarkerPosition);
-      tickSound.play();
+      playSound(TickSound);
     };
     boardContainer.addEventListener("mousemove", trackMouseMovement);
 
