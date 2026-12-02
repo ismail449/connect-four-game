@@ -14,11 +14,7 @@ export default function GameBoard() {
   return (
     <div className={styles.boardContainer} ref={boardContainerRef}>
       {/** board border is 3px thick, so shift the marker 3 px to the left */}
-      <ColumnMarker
-        additionalPadding={3}
-        boardContainerRef={boardContainerRef}
-        currentPlayerColor="var(--amber-300)"
-      />
+      <ColumnMarker additionalPadding={3} boardContainerRef={boardContainerRef} />
       <svg className={styles.board} viewBox={`0 0 632 584`}>
         <GameBoarCoins boardContainerRef={boardContainerRef} />
 
@@ -29,15 +25,8 @@ export default function GameBoard() {
             const col = i % columns;
             const row = Math.floor(i / columns);
 
-            const [cy, cx] = calculateGridHolePosition(
-              row,
-              col,
-              holeRadius,
-              padding
-            );
-            return (
-              <circle key={uuid} cx={cx} cy={cy} r={holeRadius} fill="black" />
-            );
+            const [cy, cx] = calculateGridHolePosition(row, col, holeRadius, padding);
+            return <circle key={uuid} cx={cx} cy={cy} r={holeRadius} fill="black" />;
           })}
         </mask>
 
@@ -46,12 +35,7 @@ export default function GameBoard() {
         {generateGrid(columns, rows).map((uuid, i) => {
           const col = i % columns;
           const row = Math.floor(i / columns);
-          const [cy, cx] = calculateGridHolePosition(
-            row,
-            col,
-            holeRadius,
-            padding
-          );
+          const [cy, cx] = calculateGridHolePosition(row, col, holeRadius, padding);
 
           return (
             <circle

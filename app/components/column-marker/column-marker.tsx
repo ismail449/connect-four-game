@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import TickSound from "~/assets/audio/tick sound.mp3";
 import Marker from "~/assets/images/column-marker.svg?react";
+import { useTurnContext } from "~/context/turn";
 import { getMouseCX } from "~/utils/getMouseCX";
 import { playSound } from "~/utils/playSound";
 
@@ -9,20 +10,18 @@ import styles from "./column-marker.module.css";
 
 type Props = {
   boardContainerRef: React.RefObject<HTMLElement | null>;
-  currentPlayerColor: string;
   additionalPadding: number;
 };
 
 const markerWidth = 38;
 const markerHeight = 36;
 
-export const ColumnMarker = ({
-  boardContainerRef,
-  currentPlayerColor,
-  additionalPadding = 0,
-}: Props) => {
+export const ColumnMarker = ({ boardContainerRef, additionalPadding = 0 }: Props) => {
   const markerInitialPosition = 56 - markerWidth / 2 + additionalPadding;
   const [markerPosition, setMarkerPosition] = useState(markerInitialPosition);
+  const { getCurrentPlayer } = useTurnContext();
+  const { color } = getCurrentPlayer();
+
   useEffect(() => {
     if (!boardContainerRef.current) return;
     const boardContainer = boardContainerRef.current;
@@ -48,7 +47,7 @@ export const ColumnMarker = ({
       className={styles.marker}
       style={
         {
-          "--player-color": currentPlayerColor,
+          "--player-color": color,
           position: "absolute",
           top: "-36px",
           left: `${markerPosition}px`,
