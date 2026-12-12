@@ -13,5 +13,4 @@ export type Player = {
 export type Turn = {
   currentPlayer: Player;
   coins: Coin[];
-  gameBoard: HTMLElement | null;
 };

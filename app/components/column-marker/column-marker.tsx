@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import TickSound from "~/assets/audio/tick sound.mp3";
 import Marker from "~/assets/images/column-marker.svg?react";
+import { gameBoardId } from "~/constants/game-board";
 import { useTurnContext } from "~/context/turn-context";
 import { getMouseCX } from "~/utils/getMouseCX";
 import { playSound } from "~/utils/playSound";
@@ -20,10 +21,10 @@ export const ColumnMarker = ({ additionalPadding = 0 }: Props) => {
   const [markerPosition, setMarkerPosition] = useState(markerInitialPosition);
   const {
     currentPlayer: { color },
-    gameBoard,
   } = useTurnContext();
 
   useEffect(() => {
+    const gameBoard = document.getElementById(gameBoardId);
     if (!gameBoard) return;
 
     const trackMouseMovement = (e: MouseEvent) => {
@@ -39,7 +40,7 @@ export const ColumnMarker = ({ additionalPadding = 0 }: Props) => {
     return () => {
       gameBoard.removeEventListener("mousemove", trackMouseMovement);
     };
-  }, [gameBoard, additionalPadding, markerPosition]);
+  }, [additionalPadding, markerPosition]);
   return (
     <Marker
       width={markerWidth}

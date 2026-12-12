@@ -19,7 +19,6 @@ export const firstPlayerValue = firstPlayer.value[1];
 const defaultContextValue: Turn = {
   currentPlayer: firstPlayerValue,
   coins: [],
-  gameBoard: null,
 };
 
 export const TurnContext = createContext<Turn>(defaultContextValue);

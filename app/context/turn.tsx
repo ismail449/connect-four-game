@@ -11,7 +11,6 @@ import type { Coin } from "./types";
 export const TurnProvider = ({ children }: { children: React.ReactNode }) => {
   const [currentPlayerId, setCurrentPlayerId] = useState<number>(firstPlayerId);
   const [coins, setCoins] = useState<Coin[]>([]);
-  const gameBoardRef = useRef<HTMLElement | null>(null);
 
   const currentPlayer = useMemo(
     () => playersMap.get(currentPlayerId) || firstPlayerValue,
@@ -23,12 +22,8 @@ export const TurnProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    gameBoardRef.current = document.getElementById(gameBoardId);
-  }, []);
-
-  useEffect(() => {
-    if (!gameBoardRef.current) return;
-    const gameBoard = gameBoardRef.current;
+    const gameBoard = document.getElementById(gameBoardId);
+    if (!gameBoard) return;
 
     const handelAddCoin = (e: MouseEvent) => {
       const cx = getMouseCX(e, gameBoard);
@@ -57,9 +52,5 @@ export const TurnProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [coins, currentPlayer.color, endTurn]);
 
-  return (
-    <TurnContext value={{ currentPlayer, coins, gameBoard: gameBoardRef.current }}>
-      {children}
-    </TurnContext>
-  );
+  return <TurnContext value={{ currentPlayer, coins }}>{children}</TurnContext>;
 };
