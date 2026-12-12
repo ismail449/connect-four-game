@@ -1,10 +1,11 @@
 import css from "@eslint/css";
 import eslintJs from "@eslint/js";
 import eslintReact from "@eslint-react/eslint-plugin";
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
+import { reactRefresh } from "eslint-plugin-react-refresh";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
-import stylistic from "@stylistic/eslint-plugin";
 
 export default defineConfig([
   {
@@ -18,6 +19,7 @@ export default defineConfig([
       eslintJs.configs.recommended,
       tseslint.configs.recommended,
       eslintReact.configs["recommended-typescript"],
+      reactRefresh.configs.vite(),
     ],
 
     // Configure language/parsing options
