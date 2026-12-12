@@ -1,50 +1,65 @@
-import { createContext, use, useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Player = {
-  name: string;
-  color: "var(--rose-400)" | "var(--amber-300)";
-};
+import { gameBoardId, holeRadius, padding, rows } from "~/constants/game-board";
+import { calculateDistance } from "~/utils/calculateGridHolePosition";
+import { getMouseCX } from "~/utils/getMouseCX";
+import { isWinner } from "~/utils/isWinner";
 
-type Turn = {
-  getCurrentPlayer: () => Player;
-  switchTurn: () => void;
-};
-
-const playersMap = new Map<number, Player>([
-  [0, { name: "Player 1", color: "var(--rose-400)" }],
-  [1, { name: "Player 2", color: "var(--amber-300)" }],
-]);
-
-const firstPlayer = playersMap.entries().next();
-
-if (firstPlayer.done) {
-  throw new Error("A game needs at least one player.");
-}
-
-const firstPlayerId = firstPlayer.value[0];
-const firstPlayerValue = firstPlayer.value[1];
-
-const defaultContextValue: Turn = {
-  getCurrentPlayer: () => firstPlayerValue,
-  switchTurn: () => {},
-};
-
-const TurnContext = createContext<Turn>(defaultContextValue);
+import { firstPlayerId, firstPlayerValue, playersMap, TurnContext } from "./turn-context";
+import type { Coin } from "./types";
 
 export const TurnProvider = ({ children }: { children: React.ReactNode }) => {
   const [currentPlayerId, setCurrentPlayerId] = useState<number>(firstPlayerId);
+  const [coins, setCoins] = useState<Coin[]>([]);
+  const gameBoardRef = useRef<HTMLElement | null>(null);
 
-  const switchTurn = useCallback(() => {
-    setCurrentPlayerId((prevPlayerId) => (prevPlayerId + 1) % playersMap.size);
-  }, []);
-  const getCurrentPlayer = useCallback(
+  const currentPlayer = useMemo(
     () => playersMap.get(currentPlayerId) || firstPlayerValue,
     [currentPlayerId],
   );
 
-  return <TurnContext value={{ getCurrentPlayer, switchTurn }}>{children}</TurnContext>;
-};
+  const endTurn = useCallback(() => {
+    setCurrentPlayerId((prevPlayerId) => (prevPlayerId + 1) % playersMap.size);
+  }, []);
 
-export const useTurnContext = () => {
-  return use(TurnContext);
+  useEffect(() => {
+    gameBoardRef.current = document.getElementById(gameBoardId);
+  }, []);
+
+  useEffect(() => {
+    if (!gameBoardRef.current) return;
+    const gameBoard = gameBoardRef.current;
+
+    const handelAddCoin = (e: MouseEvent) => {
+      const cx = getMouseCX(e, gameBoard);
+      if (!cx) return;
+      const columnCoins = coins.filter(({ cx: coinCx }) => coinCx === cx);
+      if (columnCoins.length >= rows) return;
+      const rowIndex = rows - 1 - columnCoins.length;
+      const cy = calculateDistance(rowIndex, holeRadius, padding);
+      const newCoin: Coin = {
+        cx,
+        cy,
+        fill: currentPlayer.color,
+        rowIndex,
+      };
+      setCoins([...coins, newCoin]);
+      const currentPlayerCoins = [...coins, newCoin].filter(
+        ({ fill }) => currentPlayer.color === fill,
+      );
+      isWinner(currentPlayerCoins);
+      endTurn();
+    };
+    gameBoard.addEventListener("click", handelAddCoin);
+
+    return () => {
+      gameBoard.removeEventListener("click", handelAddCoin);
+    };
+  }, [coins, currentPlayer.color, endTurn]);
+
+  return (
+    <TurnContext value={{ currentPlayer, coins, gameBoard: gameBoardRef.current }}>
+      {children}
+    </TurnContext>
+  );
 };

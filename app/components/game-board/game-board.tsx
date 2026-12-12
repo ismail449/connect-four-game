@@ -1,6 +1,4 @@
-import { useRef } from "react";
-
-import { columns, holeRadius, padding, rows } from "~/constants/game-board";
+import { columns, gameBoardId, holeRadius, padding, rows } from "~/constants/game-board";
 import { calculateGridHolePosition } from "~/utils/calculateGridHolePosition";
 import { generateGrid } from "~/utils/generateGrid";
 
@@ -9,14 +7,12 @@ import { GameBoarCoins } from "../game-board-coins/game-board-coins";
 import styles from "./game-board.module.css";
 
 export default function GameBoard() {
-  const boardContainerRef = useRef(null);
-
   return (
-    <div className={styles.boardContainer} ref={boardContainerRef}>
+    <div className={styles.boardContainer} id={gameBoardId}>
       {/** board border is 3px thick, so shift the marker 3 px to the left */}
-      <ColumnMarker additionalPadding={3} boardContainerRef={boardContainerRef} />
+      <ColumnMarker additionalPadding={3} />
       <svg className={styles.board} viewBox={`0 0 632 584`}>
-        <GameBoarCoins boardContainerRef={boardContainerRef} />
+        <GameBoarCoins />
 
         <mask id="board-mask">
           <rect width="100%" height="100%" fill="white" />

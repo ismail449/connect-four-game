@@ -2,44 +2,44 @@ import { useEffect, useState } from "react";
 
 import TickSound from "~/assets/audio/tick sound.mp3";
 import Marker from "~/assets/images/column-marker.svg?react";
-import { useTurnContext } from "~/context/turn";
+import { useTurnContext } from "~/context/turn-context";
 import { getMouseCX } from "~/utils/getMouseCX";
 import { playSound } from "~/utils/playSound";
 
 import styles from "./column-marker.module.css";
 
 type Props = {
-  boardContainerRef: React.RefObject<HTMLElement | null>;
   additionalPadding: number;
 };
 
 const markerWidth = 38;
 const markerHeight = 36;
 
-export const ColumnMarker = ({ boardContainerRef, additionalPadding = 0 }: Props) => {
+export const ColumnMarker = ({ additionalPadding = 0 }: Props) => {
   const markerInitialPosition = 56 - markerWidth / 2 + additionalPadding;
   const [markerPosition, setMarkerPosition] = useState(markerInitialPosition);
-  const { getCurrentPlayer } = useTurnContext();
-  const { color } = getCurrentPlayer();
+  const {
+    currentPlayer: { color },
+    gameBoard,
+  } = useTurnContext();
 
   useEffect(() => {
-    if (!boardContainerRef.current) return;
-    const boardContainer = boardContainerRef.current;
+    if (!gameBoard) return;
 
     const trackMouseMovement = (e: MouseEvent) => {
-      const cx = getMouseCX(e, boardContainer);
+      const cx = getMouseCX(e, gameBoard);
       if (!cx) return;
       const nextMarkerPosition = cx + additionalPadding - markerWidth / 2;
       if (nextMarkerPosition === markerPosition) return;
       setMarkerPosition(nextMarkerPosition);
       playSound(TickSound);
     };
-    boardContainer.addEventListener("mousemove", trackMouseMovement);
+    gameBoard.addEventListener("mousemove", trackMouseMovement);
 
     return () => {
-      boardContainer.removeEventListener("mousemove", trackMouseMovement);
+      gameBoard.removeEventListener("mousemove", trackMouseMovement);
     };
-  }, [boardContainerRef, additionalPadding, markerPosition]);
+  }, [gameBoard, additionalPadding, markerPosition]);
   return (
     <Marker
       width={markerWidth}
