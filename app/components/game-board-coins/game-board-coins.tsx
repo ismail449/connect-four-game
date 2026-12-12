@@ -1,6 +1,6 @@
 import HitSound from "~/assets/audio/hit sound.mp3";
 import { holeRadius, rows } from "~/constants/game-board";
-import { useTurnContext } from "~/context/turn";
+import { useTurnContext } from "~/context/turn-context";
 import { playSound } from "~/utils/playSound";
 
 import styles from "./game-board-coins.module.css";
