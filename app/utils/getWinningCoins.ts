@@ -57,11 +57,12 @@ const calculateWiningPositions: CalculateWiningPositions = {
   },
 };
 
-export const isWinner = (playerCoins: Coin[]) => {
+export const getWinningCoins = (playerCoins: Coin[]) => {
   if (playerCoins.length < numberOfWinningCoins) return;
 
   const { cx: lastCx, cy: lastCy } = playerCoins[playerCoins.length - 1];
-  let winningPositions: Coin[] = [];
+  let winningCoins: Coin[] = [];
+  let won: boolean = false;
 
   for (const calcNextPosition of Object.values(calculateWiningPositions)) {
     const nextPositions: string[] = [];
@@ -70,13 +71,13 @@ export const isWinner = (playerCoins: Coin[]) => {
       const nextPosition = calcNextPosition(lastCx, lastCy, stepSize * i);
       nextPositions.push(nextPosition);
     }
-    winningPositions = playerCoins.filter(({ cx, cy }) => nextPositions.includes(`${cx},${cy}`));
+    winningCoins = playerCoins.filter(({ cx, cy }) => nextPositions.includes(`${cx},${cy}`));
 
-    if (winningPositions.length === numberOfWinningCoins) {
-      console.log("Winner!", winningPositions);
+    if (winningCoins.length === numberOfWinningCoins) {
+      won = true;
       break;
     }
   }
 
-  return winningPositions;
+  return won ? winningCoins.map((coin) => ({ ...coin, won: true })) : undefined;
 };

@@ -3,6 +3,7 @@ export type Coin = {
   cy: number;
   fill: string;
   rowIndex: number;
+  won: boolean;
 };
 
 export type Player = {

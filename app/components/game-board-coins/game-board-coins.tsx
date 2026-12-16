@@ -1,3 +1,5 @@
+import { Fragment } from "react/jsx-runtime";
+
 import HitSound from "~/assets/audio/hit sound.mp3";
 import { holeRadius, rows } from "~/constants/game-board";
 import { useTurnContext } from "~/context/turn-context";
@@ -26,27 +28,64 @@ export const GameBoarCoins = () => {
         <feComposite in="inset" operator="arithmetic" k2="0.7" result="softInset" />
         <feComposite in="softInset" in2="SourceGraphic" operator="over" />
       </filter>
-      {coins.map(({ cx, cy, fill, rowIndex }) => {
-        const fallDuration = (rowIndex + 1) * 100;
+      <defs>
+        <circle id="outerCircle" cx="50" cy="50" r="30" fill="white" />
+        <circle id="innerCircle" cx="50" cy="50" r="20" />
+
+        <filter id="cutout" filterUnits="userSpaceOnUse" x="0" y="0">
+          <feImage href="#outerCircle" result="outerCircle" />
+          <feImage href="#innerCircle" result="innerCircle" />
+
+          <feComposite in="outerCircle" in2="innerCircle" operator="out" result="ring" />
+          <feComposite in="ring" in2="SourceGraphic" operator="over" />
+        </filter>
+      </defs>
+      {coins.map(({ cx, cy, fill, rowIndex, won }, index) => {
+        const isLastIndex = index === coins.length - 1;
+        const suppressAnimationAndSound = won && !isLastIndex;
+        const fallDuration = suppressAnimationAndSound ? 0 : (rowIndex + 1) * 100;
         const fallVolume = rowIndex / (rows - 1);
         return (
-          <circle
-            onAnimationStart={() => onFallAnimationStart(fallDuration, fallVolume)}
-            style={
-              {
-                "--landing-y": cy,
-                "--re-bounce-y": cy - (rowIndex / 100) * cy,
-                "--fall-duration": `${fallDuration}ms`,
-              } as React.CSSProperties
-            }
-            className={styles.coin}
-            key={`${cx}-${cy}`}
-            r={holeRadius}
-            cx={cx}
-            cy={cy}
-            filter="url(#blurMe)"
-            fill={fill}
-          />
+          <Fragment key={`${cx}-${cy}`}>
+            <circle
+              onAnimationStart={() =>
+                suppressAnimationAndSound
+                  ? undefined
+                  : onFallAnimationStart(fallDuration, fallVolume)
+              }
+              style={
+                {
+                  "--landing-y": cy,
+                  "--re-bounce-y": cy - (rowIndex / 100) * cy,
+                  "--fall-duration": `${fallDuration}ms`,
+                } as React.CSSProperties
+              }
+              className={styles.coin}
+              r={holeRadius}
+              cx={cx}
+              cy={cy}
+              filter={"url(#blurMe)"}
+              fill={fill}
+            />
+            {won && (
+              <circle
+                style={
+                  {
+                    "--landing-y": cy,
+                    "--re-bounce-y": cy - (rowIndex / 100) * cy,
+                    "--fall-duration": `${fallDuration}ms`,
+                  } as React.CSSProperties
+                }
+                className={styles.coin}
+                cx={cx}
+                cy={cy}
+                r={15}
+                fill="none"
+                stroke="white"
+                strokeWidth={5}
+              />
+            )}
+          </Fragment>
         );
       })}
     </>
